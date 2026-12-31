@@ -1,0 +1,134 @@
+# Spark Voice
+
+Talk to your own computer. It listens, thinks and answers out loud, and you can cut in at any time. Your voice never leaves your home.
+
+![Spark Voice answering, in the demo](docs/speaking.jpg)
+
+## Try it in ten seconds
+
+You need Python 3.9 or newer. Nothing else: no models, no graphics card, no microphone.
+
+```bash
+git clone https://github.com/sparkoslab/spark-voice
+cd spark-voice
+python3 -m spark_voice --demo
+```
+
+Open <http://localhost:8336> and press **Tell me a long story**. Then press another phrase while it speaks: it stops at once and listens.
+
+The demo is honest about being one. Its phrases are beeps and its voice hums, but they take the same path real speech takes. If the port is taken, add `--port 18336`.
+
+## What it does
+
+- **Hands-free:** tap the bubble once and talk. It notices when you are done
+- **Real interruptions:** start talking and the answer stops, the model is hung up on, and it remembers only the part you heard
+- **Usually answers in under a second** on good home hardware: [measured](#how-fast), not promised
+- **Speaks early:** the first few words play while the rest is still being thought up
+- **Shows its speed:** after every answer you see where the time went
+- **Browser, phone and [Spark Orb V1](docs/ORB.md)**, or [your own device](docs/PROTOCOL.md)
+
+| Interrupted | On a phone-sized screen |
+|---|---|
+| ![An interrupted answer](docs/interrupted.jpg) | <img src="docs/phone.jpg" width="270" alt="Spark Voice on a phone-sized screen"> |
+
+## Connect real engines
+
+Start it without `--demo`, press **Setup**, and change one part at a time. Each part can stay on Demo until you have something better.
+
+| Part | What works |
+|---|---|
+| **Ears** | [faster-whisper](https://github.com/SYSTRAN/faster-whisper) inside this app, [whisper.cpp](https://github.com/ggml-org/whisper.cpp)'s server, or any server with `/v1/audio/transcriptions` |
+| **Brain** | [Ollama](https://ollama.com), llama.cpp, vLLM, LM Studio, or any server with `/v1/chat/completions` |
+| **Voice** | [Kokoro-FastAPI](https://github.com/remsky/Kokoro-FastAPI), Qwen3-TTS on [vLLM-Omni](https://github.com/vllm-project/vllm-omni), [Piper](https://github.com/OHF-Voice/piper1-gpl), or any server with `/v1/audio/speech` |
+
+A good first set, on one computer:
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install faster-whisper
+.venv/bin/python -m spark_voice --get-whisper base.en        # fetched once from huggingface.co
+.venv/bin/python -m spark_voice
+```
+
+Then start Ollama and Kokoro the way their guides say, and press **Look on this computer** in Setup. On Windows it is `.venv\Scripts\python`.
+
+**Try it** tests a part without saving. **Use this** saves it to `~/.spark-os/voice.yaml`, a file you can read and edit: [voice.example.yaml](voice.example.yaml).
+
+![Setup](docs/setup.jpg)
+
+## On your phone
+
+```bash
+python3 -m spark_voice --lan
+```
+
+It prints an https address with a key in it. Open that once on the phone. Browsers only give a microphone to encrypted pages, so Spark Voice makes its own certificate with `openssl`, and the browser warns about it once. If you have a certificate your phone already trusts, use `--cert` and `--cert-key`. Never open it to the internet.
+
+## Privacy and safety
+
+- Sound goes only to this computer or your own network. Internet addresses are refused for the ears and the voice, and no setting changes that.
+- **Cloud brain:** off. If you switch it on and add your own key, what you say goes to that company **as text**, along with the conversation so far. The page shows it in amber the whole time, and switching it off lets go of it at once.
+- Nothing is recorded. The conversation is in memory until you close the page.
+- No fonts, scripts or statistics from elsewhere.
+- Keys are in `voice.yaml` in plain text, readable only by your user (on Windows: whoever can open your folder). The page never gets to see them.
+
+## How fast
+
+From the last word you say to the first sound you could hear, measured from outside with `scripts/latency.py`:
+
+| | Before | Now, typical | Now, slowest |
+|---|---|---|---|
+| Browser | 1.63 s | **0.69 s** | 1.09 s |
+| Phone connection (https, with key) | 1.99 s | **0.73 s** | 1.25 s |
+| Spark Orb connection | 1.95 s | **0.70 s** | 1.17 s |
+
+Six spoken questions, 60 answers in all, with Whisper large-v3-turbo and Kokoro on one DGX Spark and a 30B model on a second one. Both were doing other work too, and 7 of the 60 answers took longer than a second. With Kokoro on the processor instead of the graphics card it is around 0.8 to 1.3 s. The questions were synthetic speech, and a phone's or orb's own microphone, speaker and radio come on top.
+
+Where the time went:
+
+- **The pause that ends a sentence is 0.34 s** instead of 0.7. If the words sound unfinished ("turn on the ..."), it still waits 0.7 s.
+- **The work starts in the pause.** Ears, a brain at home and the voice begin at the first short gap. If you go on, it is thrown away and nothing gets out. A cloud brain only ever gets whole sentences.
+- **The opening is spoken at the first natural break** after four words, not at the end of the sentence.
+- **The silence** many voices put in front of a sentence is cut off.
+- **Engines are woken** when the app starts, and when you talk after a long quiet.
+
+If you go on talking before the answer starts, both halves count as one question. On 26 recordings of a real person talking, it started to speak too early in 4 (a 0.7 s pause ends 2 of them too early as well). If it cuts you off, raise `pause_ms` in `voice.yaml`.
+
+Measure your own, with questions you recorded as WAV files:
+
+```bash
+python3 scripts/latency.py question1.wav question2.wav
+```
+
+## What it can't do
+
+- It doesn't control your home. The lamp in the demo is made up, and a real brain here has no tools.
+- No voice cloning, and no voices included. You use the ones that come with your speech server.
+- It tells speech from silence by loudness. A slammed door can interrupt an answer.
+- With loud speakers and a weak microphone it may hear itself. The browser's echo canceller helps; headphones settle it.
+
+## How far it is tested
+
+| | State |
+|---|---|
+| Demo, interruptions, Setup, phone-sized page, https | Tested in a real browser engine (Chromium), without a screen. The microphone there was a sound stream, not a device |
+| Whisper, a 30B chat model and Kokoro | Tested with the real models on Linux, behind small test servers: see [How fast](#how-fast). Kokoro-FastAPI and Speaches themselves: not tried |
+| faster-whisper, Ollama, llama.cpp, vLLM, LM Studio, whisper.cpp, Piper, Qwen3-TTS | Written from their documentation, tested against **pretend** servers and a pretend package. **Not tried with the real programs** |
+| Spark Orb V1 | Messages made by the orb's own C code are understood, and it gets sound in its format. **Not tried with a real orb** |
+| **A person talking into a real microphone** | **Not tried yet** |
+| A real phone, Safari, Firefox, Windows | Not tried yet |
+
+If yours does something odd, open an issue, and leave your keys and addresses out of it.
+
+```bash
+python3 -m unittest                     # the browser tests need playwright with its Chromium, or they are skipped
+python3 scripts/privacy_gate.py         # looks for personal things in every file and every commit
+```
+
+## How it is built
+
+Plain Python and plain JavaScript, no packages. `stt.py`, `llm.py` and `tts.py` are the three parts, `session.py` decides who is talking, `orb.py` speaks the orb's language. A new engine is one small class.
+
+## License
+
+MIT. Not made by or connected with the makers of the programs named here.

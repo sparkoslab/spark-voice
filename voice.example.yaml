@@ -1,0 +1,38 @@
+# An example of ~/.spark-os/voice.yaml. The Setup page writes this file for you; this shows what is in it.
+# Every part is optional. A part that is missing runs as the demo.
+
+ears:                                       # speech to words
+  engine: faster_whisper                    # demo, faster_whisper, whisper_http or whisper_cpp
+  model: small.en                           # fetch it once: python3 -m spark_voice --get-whisper small.en
+  language: en
+
+brain:                                      # words to an answer
+  engine: openai_http                       # demo or openai_http (Ollama, llama.cpp, vLLM, LM Studio)
+  url: "http://127.0.0.1:11434"
+  model: "qwen3:8b"                         # any model your server has
+  #instructions: "You are ... Answer in one or two short sentences."
+
+voice:                                      # the answer to speech
+  engine: speech_http                       # demo, speech_http (Kokoro, Qwen3-TTS) or piper_http
+  url: "http://127.0.0.1:8880"
+  model: kokoro
+  voice: af_heart
+
+# A brain on the internet, with your own key. Off unless you write true here or switch it on in Setup.
+# Your words would go to that company as text. The sound of your voice never leaves your home either way.
+cloud_brain: false
+
+talk:
+  pause_ms: 340                             # how long a pause ends your sentence. One that sounds unfinished gets 700. Raise it if you are cut off
+  wake: "hey spark"                         # orbs only: they answer sentences that start with this
+
+# Spark Orbs, see docs/ORB.md. The keys here are made up; use the ones from your orb's config.h.
+orbs:
+  - id: orb1
+    room: office
+    key: "0000000000000000000000000000000000000000000000000000000000000000"
+    voice_key: "example-voice-key"
+
+orb_hub:                                    # optional: lets the orb glow while it listens, thinks and speaks
+  url: "http://127.0.0.1:9341"
+  push_key: "the push_key from hub.json"

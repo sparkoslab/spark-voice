@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "spark-voice"
+description = "Talk to your own computer: local ears, brain and voice, with real interruptions, for browser, phone and Spark Orb"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+dynamic = ["version"]
+dependencies = []
+
+[project.optional-dependencies]
+whisper = ["faster-whisper"]
+
+[project.scripts]
+spark-voice = "spark_voice.__main__:main"
+
+[tool.setuptools]
+packages = ["spark_voice"]
+
+[tool.setuptools.package-data]
+spark_voice = ["web/*"]
+
+[tool.setuptools.dynamic]
+version = { attr = "spark_voice.__version__" }
