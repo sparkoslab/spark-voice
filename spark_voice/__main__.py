@@ -42,7 +42,7 @@ def main(argv=None):
         hub = Hub(folder, args.demo)
     except config.ConfigError as e:
         raise SystemExit("There is a mistake in voice.yaml. %s" % e) from None
-    srv = web.start(build(hub), args.port, args.lan, folder, config.lan_key(folder) if args.lan else None, args.host_name, args.cert, args.cert_key)
+    srv = web.start(build(hub), args.port, args.lan, folder, config.lan_key(folder) if args.lan else None, args.host_name, args.cert, args.cert_key, args.demo)
     if args.demo:
         print("This is the demo: it knows a few sample phrases and hums its answers. Connect real engines on the Setup page.", flush=True)
     try:

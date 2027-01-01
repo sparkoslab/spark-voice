@@ -271,12 +271,12 @@ def home_made_certificate(folder, names):
     return cert, key
 
 
-def start(app, port, lan, folder, key=None, names=(), cert=None, cert_key=None):
+def start(app, port, lan, folder, key=None, names=(), cert=None, cert_key=None, demo=False):
     """Prints where to open the page, in one or two plain lines. Every problem is one line and exit code 1."""
     other = port + 10000 if port < 55536 else port - 10000
     app.hosts.update(n.lower() for n in names)
     if port and taken(port):
-        raise SystemExit("Port %d is already in use, maybe by another copy of %s. Try: python3 -m spark_voice --port %d" % (port, app.name, other))
+        raise SystemExit("Port %d is already in use, maybe by another copy of %s. Try: python3 -m spark_voice %s--port %d" % (port, app.name, "".join(w + " " for w, on in (("--demo", demo), ("--lan", lan)) if on), other))
     if lan:
         app.key = key
         mine = lan_address()

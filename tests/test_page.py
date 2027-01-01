@@ -171,6 +171,13 @@ class Page(unittest.TestCase):
         self.assertNotIn("cloud_brain", config.load(self.folder / "voice.yaml"))
         self.clean()
 
+    def test_the_top_row_fits_a_phone_with_wide_letters(self):
+        for width in (390, 360, 320):
+            p = self.open(viewport={"width": width, "height": 780})
+            p.evaluate("document.querySelector('h1').style.letterSpacing = '.1em'")
+            self.assertLessEqual(p.evaluate("document.querySelector('#setup').getBoundingClientRect().right"), width)
+            self.assertLessEqual(p.evaluate("document.documentElement.scrollWidth"), width)
+
     def test_a_phone_over_https(self):
         import shutil
         if not shutil.which("openssl"):

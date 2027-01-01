@@ -67,4 +67,4 @@ code { font: 13px/1.5 ui-monospace, Menlo, Consolas, monospace; background: rgba
   #chips { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; justify-content: flex-start; padding: 3px; scrollbar-width: none; } #chips button { flex: none; }
   #house { padding: 7px 16px; gap: 20px; margin-top: 3px; } #talk { padding: 14px; }
 }
-@media (max-width: 420px) { #top > img { display: none; } }
+@media (max-width: 420px) { #top > img { display: none; } #top { gap: 6px; } h1 { min-width: 0; overflow: hidden; text-overflow: ellipsis; } #top .pill, #setup { flex: none; } }

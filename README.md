@@ -8,7 +8,7 @@ The sound of your voice never leaves your home. With a model at home, neither do
 
 ## Try it in three commands
 
-You need Python 3.9 or newer. Nothing else: no models, no graphics card, no microphone.
+You need Python 3.9 or newer, and git. Nothing else: no models, no graphics card, no microphone.
 
 ```bash
 git clone https://github.com/sparkoslab/spark-voice
@@ -19,6 +19,8 @@ python3 -m spark_voice --demo
 Open <http://localhost:8336> and press **Tell me a long story**. Then press another phrase while it speaks: it stops at once and listens.
 
 The demo is honest about being one. Its phrases are beeps and its voice hums, but they take the same path real speech takes. If the port is taken, add `--port 18336`.
+
+> **Tried:** the demo, on a Mac (Python 3.9) and in a bare Linux container (Python 3.14), clicked through in Chromium and in WebKit, the engine Safari uses. **Not proven yet:** a person talking into a real microphone, a real phone, Windows.
 
 ## What it does
 

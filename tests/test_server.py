@@ -306,7 +306,7 @@ class Command(Base):
             port = s.getsockname()[1]
             out, err = (p := self.run_it("--demo", "--port", str(port))).communicate(timeout=20)
         self.assertEqual((p.returncode, out), (1, ""))
-        self.assertRegex(err, r"^Port %d is already in use, maybe by another copy of Spark Voice\. Try: python3 -m spark_voice --port \d+\n$" % port)
+        self.assertRegex(err, r"^Port %d is already in use, maybe by another copy of Spark Voice\. Try: python3 -m spark_voice --demo --port \d+\n$" % port)
 
     def test_a_mistake_in_the_file(self):
         (self.folder / "voice.yaml").write_text("ears:\n  engine: magic\n")
