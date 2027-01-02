@@ -148,9 +148,11 @@ It works alone, and with the other [Spark OS Lab](https://sparkoslab.github.io) 
 
 Found it useful? A star helps other people find it. Something broken? [Open an issue](https://github.com/sparkoslab/spark-voice/issues), and leave your keys and addresses out of it.
 
+**Building a local voice and agent stack?** See the [Local MCP Server & Agent Automation Kit](https://sparkoslab.github.io/kits/#mcp-kit) and the [Dual-DGX Spark Local AI Field Guide](https://sparkoslab.github.io/kits/#field-guide).
+
 ## License
 
-**Free for personal use**: your home, your home lab, learning and hobby projects, under the [PolyForm Noncommercial License 1.0.0](LICENSE). **If you use it to make money, you need a paid license**: [what counts, and how to get one](COMMERCIAL_LICENSE.md).
+**Free for personal use**: your home, your home lab, learning and hobby projects, under the [PolyForm Noncommercial License 1.0.0](LICENSE). **If you use it to make money, you need a paid license**: [what counts, and how to get one](COMMERCIAL_LICENSE.md) ([sparkoslab.github.io/licensing](https://sparkoslab.github.io/licensing/)).
 
 Everything up to commit [`6961f47`](https://github.com/sparkoslab/spark-voice/tree/6961f47) came out under MIT, and those copies stay MIT.
 
