@@ -7,7 +7,7 @@ name = "spark-voice"
 description = "Talk to your own computer: local ears, brain and voice, with real interruptions, for browser, phone and Spark Orb"
 readme = "README.md"
 requires-python = ">=3.9"
-license = { text = "MIT" }
+license = { text = "PolyForm-Noncommercial-1.0.0" }
 dynamic = ["version"]
 dependencies = []
 

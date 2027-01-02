@@ -277,10 +277,14 @@ def save(path, c):
 
 
 def lan_key(folder):
-    """The key other devices need. Made once, kept in a file only you can read."""
+    """The key other devices need, made once and readable only by you. An empty or cut-off file (a full disk, a crash) gets a new key, because an
+    empty key would let everybody in."""
     f = Path(folder) / "voice.key"
-    f.parent.mkdir(parents=True, exist_ok=True)
-    if not f.exists():
-        with open(os.open(f, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w") as fh:
-            fh.write(secrets.token_urlsafe(18))
-    return f.read_text().strip()
+    key = f.read_text(errors="replace").strip() if f.exists() else ""
+    if len(key) < 16:
+        key, new = secrets.token_urlsafe(18), f.with_name(f.name + ".new")
+        f.parent.mkdir(parents=True, exist_ok=True)
+        with open(os.open(new, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w") as fh:
+            fh.write(key)
+        os.replace(new, f)
+    return key

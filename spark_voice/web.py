@@ -87,8 +87,11 @@ class App:
             return False
 
     def file_for(self, path):
-        f = (self.web / (path.lstrip("/") or "index.html")).resolve()
-        return f if f.is_relative_to(self.web) and f.is_file() else None
+        try:
+            f = (self.web / (path.lstrip("/") or "index.html")).resolve()
+            return f if f.is_relative_to(self.web) and f.is_file() else None
+        except (OSError, ValueError):                        # a name no file can have: too long, or with a zero byte in it
+            return None
 
 
 def make_handler(app):
@@ -158,7 +161,10 @@ def make_handler(app):
             return False
 
         def run(self, method):
-            u = urllib.parse.urlsplit(self.path)
+            try:
+                u = urllib.parse.urlsplit(self.path)
+            except ValueError:
+                return self.fail(400, "bad address")
             path, query = urllib.parse.unquote(u.path), urllib.parse.parse_qs(u.query)
             if not self.allowed(path, query):
                 return
@@ -177,7 +183,8 @@ def make_handler(app):
                 if not sound:
                     try:
                         body = json.loads(body or b"{}")
-                    except ValueError:
+                        json.dumps(body, ensure_ascii=False).encode()          # half an emoji can't be saved or sent back, so it stops here
+                    except (ValueError, RecursionError):
                         return self.fail(400, "not JSON")
                     if not isinstance(body, dict):
                         return self.fail(400, "expected a JSON object")

@@ -312,3 +312,25 @@ class Command(Base):
         (self.folder / "voice.yaml").write_text("ears:\n  engine: magic\n")
         out, err = (p := self.run_it("--port", "0")).communicate(timeout=20)
         self.assertEqual((p.returncode, err), (1, "There is a mistake in voice.yaml. ears: engine is one of demo, faster_whisper, whisper_http, whisper_cpp\n"))
+
+
+class Strange(Base):
+    def test_short_answers(self):
+        start(self, self.folder)
+        for path, code in (("/%00", 404), ("/" + "a" * 5000, 404)):
+            self.assertEqual(self.ask("GET", path)[0], code)
+        c = http.client.HTTPConnection("127.0.0.1", self.port, timeout=20)
+        for body in (b"{", b"[" * 100000, b'{"text": "\\ud800"}'):
+            c.request("POST", "/api/turn", body, {"X-Spark": "1", "Content-Type": "application/json"})
+            r = c.getresponse()
+            self.assertEqual((r.status, json.loads(r.read())), (400, {"error": "not JSON"}))
+
+    def test_an_empty_key_file_gets_a_new_key(self):
+        f = self.folder / "voice.key"
+        for left in ("", "abc"):                             # what a full disk or a crash can leave behind: an empty key would let everybody in
+            f.write_text(left)
+            key = config.lan_key(self.folder)
+            self.assertGreaterEqual(len(key), 24)
+            self.assertEqual(config.lan_key(self.folder), key)
+        if sys.platform != "win32":
+            self.assertEqual(f.stat().st_mode & 0o777, 0o600)

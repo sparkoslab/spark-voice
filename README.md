@@ -1,5 +1,7 @@
 # Spark Voice
 
+[![License: free for personal use](https://img.shields.io/badge/license-PolyForm_Noncommercial_1.0.0-blue)](LICENSE) [![Commercial use: paid license](https://img.shields.io/badge/commercial_use-paid_license-orange)](COMMERCIAL_LICENSE.md)
+
 Talk to your own computer. It listens, thinks and answers out loud, and you can cut in at any time.
 
 The sound of your voice never leaves your home. With a model at home, neither do your words. A cloud model is optional and off: [what it would get](#privacy-and-safety).
@@ -148,4 +150,8 @@ Found it useful? A star helps other people find it. Something broken? [Open an i
 
 ## License
 
-MIT. Not made by or connected with the makers of the programs named here.
+**Free for personal use**: your home, your home lab, learning and hobby projects, under the [PolyForm Noncommercial License 1.0.0](LICENSE). **If you use it to make money, you need a paid license**: [what counts, and how to get one](COMMERCIAL_LICENSE.md).
+
+Everything up to commit [`6961f47`](https://github.com/sparkoslab/spark-voice/tree/6961f47) came out under MIT, and those copies stay MIT.
+
+Not made by or connected with the makers of the programs named here.
